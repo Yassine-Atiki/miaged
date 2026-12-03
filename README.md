@@ -1,17 +1,32 @@
-# miaged2
+# MIAGED
 
-Application de vente de vêtements intégrant une classification d'images par intelligence artificielle.
+MIAGED est une application Flutter de vente de vêtements réalisée pour le TP2 de développement mobile MIAGE-EMSI.
 
-## Getting Started
+| Environnement | Choix |
+| --- | --- |
+| Framework | Flutter |
+| Langage | Dart |
+| Plateforme cible pour les tests | Web |
+| Dispositif de test | Google Chrome |
 
-This project is a starting point for a Flutter application.
+## Lancer sur Chrome
 
-A few resources to get you started if this is your first Flutter project:
+Depuis la racine du projet, avec Flutter et Google Chrome installés :
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+~~~powershell
+flutter pub get
+flutter run -d chrome
+~~~
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+MIAGED utilise Firebase Authentication avec le fournisseur **E-mail/Mot de passe**. Dans le formulaire, **Login** correspond à l’adresse e-mail d’un compte Firebase de démonstration.
+
+## Avancement du TP
+
+| User Story | État |
+| --- | --- |
+| US#1 — Connexion | Formulaire relié à Firebase Authentication. Une connexion réussie ouvre le catalogue. |
+| US#2 — Liste des vêtements | À réaliser |
+| US#3 — Détail d’un vêtement | À réaliser |
+| US#4 — Panier | À réaliser |
+| US#5 — Profil | À réaliser |
+| US#6 — Ajout d’un vêtement avec IA | À réaliser |

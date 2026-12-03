@@ -1,30 +1,94 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:miaged2/main.dart';
+import 'package:miaged2/app.dart';
+import 'package:miaged2/auth/authentication.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  late _TestAuthentication auth;
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  setUp(() {
+    auth = _TestAuthentication();
   });
+  tearDown(() async => auth.states.close());
+
+  Future<void> openLogin(WidgetTester tester) async {
+    await tester.pumpWidget(MiagedApp(authentication: auth));
+    auth.states.add(false);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> enterCredentials(WidgetTester tester) async {
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'demo@miaged.example');
+    await tester.enterText(fields.at(1), ' test-password ');
+  }
+
+  testWidgets('shows the MIAGED login and masks the password', (tester) async {
+    await openLogin(tester);
+
+    expect(find.text('MIAGED'), findsOneWidget);
+    expect(find.text('Login'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Se connecter'), findsOneWidget);
+    final password = tester.widget<EditableText>(
+      find.byType(EditableText).last,
+    );
+    expect(password.obscureText, isTrue);
+  });
+
+  testWidgets('rejects empty fields before contacting Firebase', (
+    tester,
+  ) async {
+    await openLogin(tester);
+    await tester.tap(find.text('Se connecter'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saisis ton login.'), findsOneWidget);
+    expect(find.text('Saisis ton mot de passe.'), findsOneWidget);
+    expect(auth.attempts, 0);
+  });
+
+  testWidgets('displays a rejection and allows a successful retry', (
+    tester,
+  ) async {
+    auth.reject = true;
+    await openLogin(tester);
+    await enterCredentials(tester);
+    await tester.tap(find.text('Se connecter'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Login ou mot de passe incorrect.'), findsOneWidget);
+    expect(find.text('Catalogue'), findsNothing);
+
+    auth.reject = false;
+    await tester.tap(find.text('Se connecter'));
+    await tester.pumpAndSettle();
+
+    expect(auth.attempts, 2);
+    expect(auth.password, ' test-password ');
+    expect(find.text('Catalogue'), findsOneWidget);
+    expect(find.text('Se connecter'), findsNothing);
+  });
+}
+
+class _TestAuthentication implements Authentication {
+  final states = StreamController<bool>();
+  bool reject = false;
+  int attempts = 0;
+  String? password;
+
+  @override
+  Stream<bool> get signedIn => states.stream;
+
+  @override
+  Future<void> signIn({required String email, required String password}) async {
+    attempts++;
+    this.password = password;
+    if (reject) {
+      throw const AuthenticationFailure('Login ou mot de passe incorrect.');
+    }
+    states.add(true);
+  }
 }
