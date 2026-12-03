@@ -1,13 +1,192 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
-class CatalogPage extends StatelessWidget {
-  const CatalogPage({super.key});
+import 'clothing.dart';
+import 'clothing_card.dart';
+import 'clothing_catalog.dart';
+import 'clothing_preview_page.dart';
+
+class CatalogPage extends StatefulWidget {
+  const CatalogPage({super.key, required this.catalog});
+
+  final ClothingCatalog catalog;
+
+  @override
+  State<CatalogPage> createState() => _CatalogPageState();
+}
+
+class _CatalogPageState extends State<CatalogPage> {
+  int _tab = 0;
+  late Stream<List<Clothing>> _clothes;
+
+  @override
+  void initState() {
+    super.initState();
+    _clothes = widget.catalog.watchClothes();
+  }
+
+  @override
+  void didUpdateWidget(covariant CatalogPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.catalog != widget.catalog) {
+      _clothes = widget.catalog.watchClothes();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Catalogue')),
-      body: const Center(child: Text('Connexion réussie.')),
+      appBar: AppBar(
+        title: Text(const ['Catalogue', 'Panier', 'Profil'][_tab]),
+      ),
+      body: SafeArea(
+        child: IndexedStack(
+          index: _tab,
+          children: [
+            StreamBuilder<List<Clothing>>(
+              stream: _clothes,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return _CatalogMessage(
+                    message: 'Impossible de charger le catalogue.',
+                    onRetry: () => setState(
+                      () => _clothes = widget.catalog.watchClothes(),
+                    ),
+                  );
+                }
+                if (!snapshot.hasData) {
+                  return const Center(
+                    child: CircularProgressIndicator(
+                      semanticsLabel: 'Chargement du catalogue',
+                    ),
+                  );
+                }
+                final clothes = snapshot.data!;
+                return clothes.isEmpty
+                    ? const _CatalogMessage(
+                        message: 'Aucun vêtement disponible.',
+                      )
+                    : _ClothingGrid(clothes: clothes);
+              },
+            ),
+            const _CatalogMessage(
+              message: 'Le panier sera disponible prochainement.',
+            ),
+            const _CatalogMessage(
+              message: 'Le profil sera disponible prochainement.',
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _tab,
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: colors.primary,
+        unselectedItemColor: colors.onSurfaceVariant,
+        showUnselectedLabels: true,
+        onTap: (tab) => setState(() => _tab = tab),
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.checkroom_outlined),
+            activeIcon: Icon(Icons.checkroom),
+            label: 'Acheter',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.shopping_cart_outlined),
+            activeIcon: Icon(Icons.shopping_cart),
+            label: 'Panier',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline),
+            activeIcon: Icon(Icons.person),
+            label: 'Profil',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ClothingGrid extends StatelessWidget {
+  const _ClothingGrid({required this.clothes});
+
+  final List<Clothing> clothes;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1088),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = switch (constraints.maxWidth) {
+              >= 960 => 3,
+              >= 600 => 2,
+              _ => 1,
+            };
+            final textScale = math.max(
+              1.0,
+              MediaQuery.textScalerOf(context).scale(16) / 16,
+            );
+            final imageHeight =
+                ((constraints.maxWidth - 48 - (columns - 1) * 20) /
+                        columns *
+                        0.72)
+                    .clamp(150.0, 320.0);
+            return GridView.builder(
+              key: const PageStorageKey('catalog-clothes'),
+              padding: const EdgeInsets.all(24),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: 20,
+                mainAxisSpacing: 20,
+                mainAxisExtent: imageHeight + 126 * textScale,
+              ),
+              itemCount: clothes.length,
+              itemBuilder: (context, index) {
+                final item = clothes[index];
+                return ClothingCard(
+                  key: ValueKey(item.id),
+                  clothing: item,
+                  onTap: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ClothingPreviewPage(clothing: item),
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _CatalogMessage extends StatelessWidget {
+  const _CatalogMessage({required this.message, this.onRetry});
+
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(message, textAlign: TextAlign.center),
+            if (onRetry != null) ...[
+              const SizedBox(height: 16),
+              FilledButton(onPressed: onRetry, child: const Text('Réessayer')),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

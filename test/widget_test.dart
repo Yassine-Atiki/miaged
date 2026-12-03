@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miaged2/app.dart';
 import 'package:miaged2/auth/authentication.dart';
+import 'package:miaged2/catalog/clothing.dart';
+import 'package:miaged2/catalog/clothing_catalog.dart';
 
 void main() {
   late _TestAuthentication auth;
@@ -14,7 +16,9 @@ void main() {
   tearDown(() async => auth.states.close());
 
   Future<void> openLogin(WidgetTester tester) async {
-    await tester.pumpWidget(MiagedApp(authentication: auth));
+    await tester.pumpWidget(
+      MiagedApp(authentication: auth, catalog: _EmptyCatalog()),
+    );
     auth.states.add(false);
     await tester.pumpAndSettle();
   }
@@ -91,4 +95,9 @@ class _TestAuthentication implements Authentication {
     }
     states.add(true);
   }
+}
+
+class _EmptyCatalog implements ClothingCatalog {
+  @override
+  Stream<List<Clothing>> watchClothes() => Stream.value(const []);
 }

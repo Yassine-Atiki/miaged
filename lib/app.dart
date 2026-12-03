@@ -3,12 +3,18 @@ import 'package:flutter/material.dart';
 import 'auth/authentication.dart';
 import 'auth/login_page.dart';
 import 'catalog/catalog_page.dart';
+import 'catalog/clothing_catalog.dart';
 import 'theme/miaged_theme.dart';
 
 class MiagedApp extends StatelessWidget {
-  const MiagedApp({super.key, required this.authentication});
+  const MiagedApp({
+    super.key,
+    required this.authentication,
+    required this.catalog,
+  });
 
   final Authentication authentication;
+  final ClothingCatalog catalog;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +39,7 @@ class MiagedApp extends StatelessWidget {
             );
           }
           return snapshot.data!
-              ? const CatalogPage()
+              ? CatalogPage(catalog: catalog)
               : LoginPage(authentication: authentication);
         },
       ),
