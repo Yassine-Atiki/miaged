@@ -2,15 +2,21 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../cart/cart_write.dart';
 import 'clothing.dart';
 import 'clothing_card.dart';
 import 'clothing_catalog.dart';
-import 'clothing_preview_page.dart';
+import 'clothing_detail_page.dart';
 
 class CatalogPage extends StatefulWidget {
-  const CatalogPage({super.key, required this.catalog});
+  const CatalogPage({
+    super.key,
+    required this.catalog,
+    required this.addToCart,
+  });
 
   final ClothingCatalog catalog;
+  final AddToCart addToCart;
 
   @override
   State<CatalogPage> createState() => _CatalogPageState();
@@ -68,7 +74,10 @@ class _CatalogPageState extends State<CatalogPage> {
                     ? const _CatalogMessage(
                         message: 'Aucun vêtement disponible.',
                       )
-                    : _ClothingGrid(clothes: clothes);
+                    : _ClothingGrid(
+                        clothes: clothes,
+                        addToCart: widget.addToCart,
+                      );
               },
             ),
             const _CatalogMessage(
@@ -110,9 +119,10 @@ class _CatalogPageState extends State<CatalogPage> {
 }
 
 class _ClothingGrid extends StatelessWidget {
-  const _ClothingGrid({required this.clothes});
+  const _ClothingGrid({required this.clothes, required this.addToCart});
 
   final List<Clothing> clothes;
+  final AddToCart addToCart;
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +162,10 @@ class _ClothingGrid extends StatelessWidget {
                   clothing: item,
                   onTap: () => Navigator.of(context).push<void>(
                     MaterialPageRoute<void>(
-                      builder: (_) => ClothingPreviewPage(clothing: item),
+                      builder: (_) => ClothingDetailPage(
+                        clothing: item,
+                        addToCart: addToCart,
+                      ),
                     ),
                   ),
                 );

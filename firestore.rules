@@ -2,8 +2,27 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isValidCartItem(clothingId) {
+      return request.resource.data.keys().hasOnly(['clothingId'])
+        && request.resource.data.clothingId == clothingId
+        && exists(/databases/$(database)/documents/clothes/$(clothingId));
+    }
+
     match /clothes/{clothingId} {
       allow read: if request.auth != null;
+    }
+
+    match /users/{userId}/cart_items/{clothingId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidCartItem(clothingId);
+      // Répéter l'ajout garde le même article sans autoriser d'autre modification.
+      allow update: if isOwner(userId)
+        && isValidCartItem(clothingId)
+        && request.resource.data == resource.data;
     }
   }
 }

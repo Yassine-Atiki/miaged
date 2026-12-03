@@ -17,7 +17,11 @@ void main() {
 
   Future<void> openLogin(WidgetTester tester) async {
     await tester.pumpWidget(
-      MiagedApp(authentication: auth, catalog: _EmptyCatalog()),
+      MiagedApp(
+        authentication: auth,
+        catalog: _EmptyCatalog(),
+        addToCart: (_) async {},
+      ),
     );
     auth.states.add(false);
     await tester.pumpAndSettle();

@@ -22,7 +22,11 @@ void main() {
   ) async {
     final source = _TestCatalog();
     addTearDown(source.updates.close);
-    await tester.pumpWidget(MaterialApp(home: CatalogPage(catalog: source)));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CatalogPage(catalog: source, addToCart: (_) async {}),
+      ),
+    );
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
     source.updates.add([_coat]);
@@ -47,7 +51,7 @@ void main() {
     expect(find.text('Détail du vêtement'), findsOneWidget);
     expect(find.text('Veste de test'), findsOneWidget);
 
-    await tester.pageBack();
+    await tester.tap(find.text('Retour'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Panier'));
     await tester.pumpAndSettle();
@@ -75,7 +79,11 @@ void main() {
   ) async {
     final source = _TestCatalog();
     addTearDown(source.updates.close);
-    await tester.pumpWidget(MaterialApp(home: CatalogPage(catalog: source)));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CatalogPage(catalog: source, addToCart: (_) async {}),
+      ),
+    );
     source.updates.add(const []);
     await tester.pumpAndSettle();
     expect(find.text('Aucun vêtement disponible.'), findsOneWidget);
