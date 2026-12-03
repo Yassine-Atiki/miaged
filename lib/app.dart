@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'auth/authentication.dart';
 import 'auth/login_page.dart';
-import 'cart/cart_write.dart';
+import 'cart/shopping_cart.dart';
 import 'catalog/catalog_page.dart';
 import 'catalog/clothing_catalog.dart';
 import 'theme/miaged_theme.dart';
@@ -12,12 +12,12 @@ class MiagedApp extends StatelessWidget {
     super.key,
     required this.authentication,
     required this.catalog,
-    required this.addToCart,
+    required this.cart,
   });
 
   final Authentication authentication;
   final ClothingCatalog catalog;
-  final AddToCart addToCart;
+  final ShoppingCart cart;
 
   @override
   Widget build(BuildContext context) {
@@ -25,8 +25,8 @@ class MiagedApp extends StatelessWidget {
       title: 'MIAGED',
       theme: miagedTheme(),
       debugShowCheckedModeBanner: false,
-      home: StreamBuilder<bool>(
-        stream: authentication.signedIn,
+      home: StreamBuilder<String?>(
+        stream: authentication.signedInUserId,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Scaffold(
@@ -36,14 +36,20 @@ class MiagedApp extends StatelessWidget {
               ),
             );
           }
-          if (!snapshot.hasData) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
             return const Scaffold(
               body: Center(child: CircularProgressIndicator()),
             );
           }
-          return snapshot.data!
-              ? CatalogPage(catalog: catalog, addToCart: addToCart)
-              : LoginPage(authentication: authentication);
+          final userId = snapshot.data;
+          return userId == null
+              ? LoginPage(authentication: authentication)
+              : CatalogPage(
+                  key: ValueKey(userId),
+                  catalog: catalog,
+                  cart: cart,
+                  userId: userId,
+                );
         },
       ),
     );

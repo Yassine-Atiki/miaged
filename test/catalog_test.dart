@@ -6,6 +6,8 @@ import 'package:miaged2/catalog/catalog_page.dart';
 import 'package:miaged2/catalog/clothing.dart';
 import 'package:miaged2/catalog/clothing_catalog.dart';
 
+import 'support/empty_cart.dart';
+
 const _coat = Clothing(
   id: 'coat',
   title: 'Veste de test',
@@ -24,7 +26,11 @@ void main() {
     addTearDown(source.updates.close);
     await tester.pumpWidget(
       MaterialApp(
-        home: CatalogPage(catalog: source, addToCart: (_) async {}),
+        home: CatalogPage(
+          catalog: source,
+          cart: const EmptyCart(),
+          userId: 'demo-user',
+        ),
       ),
     );
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -81,7 +87,11 @@ void main() {
     addTearDown(source.updates.close);
     await tester.pumpWidget(
       MaterialApp(
-        home: CatalogPage(catalog: source, addToCart: (_) async {}),
+        home: CatalogPage(
+          catalog: source,
+          cart: const EmptyCart(),
+          userId: 'demo-user',
+        ),
       ),
     );
     source.updates.add(const []);

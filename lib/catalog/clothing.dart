@@ -42,10 +42,12 @@ class Clothing {
     );
   }
 
-  String get priceLabel {
-    final amount = price == price.truncate()
-        ? price.toStringAsFixed(0)
-        : price.toStringAsFixed(2).replaceFirst('.', ',');
-    return '$amount MAD';
-  }
+  String get priceLabel => formatMad(price);
+}
+
+String formatMad(num price) {
+  final amount = price == price.truncate()
+      ? price.toStringAsFixed(0)
+      : price.toStringAsFixed(2).replaceFirst('.', ',');
+  return '$amount MAD';
 }

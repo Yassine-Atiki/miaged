@@ -7,8 +7,8 @@ class FirebaseAuthentication implements Authentication {
   final FirebaseAuth _firebase = FirebaseAuth.instance;
 
   @override
-  late final Stream<bool> signedIn = _firebase.authStateChanges().map(
-    (user) => user != null,
+  late final Stream<String?> signedInUserId = _firebase.authStateChanges().map(
+    (user) => user?.uid,
   );
 
   @override

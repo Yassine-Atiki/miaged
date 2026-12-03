@@ -1,5 +1,5 @@
 abstract interface class Authentication {
-  Stream<bool> get signedIn;
+  Stream<String?> get signedInUserId;
 
   Future<void> signIn({required String email, required String password});
 }

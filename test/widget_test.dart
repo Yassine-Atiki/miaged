@@ -7,6 +7,8 @@ import 'package:miaged2/auth/authentication.dart';
 import 'package:miaged2/catalog/clothing.dart';
 import 'package:miaged2/catalog/clothing_catalog.dart';
 
+import 'support/empty_cart.dart';
+
 void main() {
   late _TestAuthentication auth;
 
@@ -20,10 +22,10 @@ void main() {
       MiagedApp(
         authentication: auth,
         catalog: _EmptyCatalog(),
-        addToCart: (_) async {},
+        cart: const EmptyCart(),
       ),
     );
-    auth.states.add(false);
+    auth.states.add(null);
     await tester.pumpAndSettle();
   }
 
@@ -82,13 +84,13 @@ void main() {
 }
 
 class _TestAuthentication implements Authentication {
-  final states = StreamController<bool>();
+  final states = StreamController<String?>();
   bool reject = false;
   int attempts = 0;
   String? password;
 
   @override
-  Stream<bool> get signedIn => states.stream;
+  Stream<String?> get signedInUserId => states.stream;
 
   @override
   Future<void> signIn({required String email, required String password}) async {
@@ -97,7 +99,7 @@ class _TestAuthentication implements Authentication {
     if (reject) {
       throw const AuthenticationFailure('Login ou mot de passe incorrect.');
     }
-    states.add(true);
+    states.add('demo-user');
   }
 }
 

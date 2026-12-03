@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../cart/cart_page.dart';
 import '../cart/cart_write.dart';
+import '../cart/shopping_cart.dart';
 import 'clothing.dart';
 import 'clothing_card.dart';
 import 'clothing_catalog.dart';
@@ -12,11 +14,13 @@ class CatalogPage extends StatefulWidget {
   const CatalogPage({
     super.key,
     required this.catalog,
-    required this.addToCart,
+    required this.cart,
+    required this.userId,
   });
 
   final ClothingCatalog catalog;
-  final AddToCart addToCart;
+  final ShoppingCart cart;
+  final String userId;
 
   @override
   State<CatalogPage> createState() => _CatalogPageState();
@@ -40,6 +44,29 @@ class _CatalogPageState extends State<CatalogPage> {
     }
   }
 
+  Widget _buildCatalog(AsyncSnapshot<List<Clothing>> snapshot) {
+    if (snapshot.hasError) {
+      return _CatalogMessage(
+        message: 'Impossible de charger le catalogue.',
+        onRetry: () => setState(() => _clothes = widget.catalog.watchClothes()),
+      );
+    }
+    final clothes = snapshot.data;
+    if (clothes == null) {
+      return const Center(
+        child: CircularProgressIndicator(
+          semanticsLabel: 'Chargement du catalogue',
+        ),
+      );
+    }
+    return clothes.isEmpty
+        ? const _CatalogMessage(message: 'Aucun vêtement disponible.')
+        : _ClothingGrid(
+            clothes: clothes,
+            addToCart: (id) => widget.cart.add(widget.userId, id),
+          );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -48,45 +75,26 @@ class _CatalogPageState extends State<CatalogPage> {
         title: Text(const ['Catalogue', 'Panier', 'Profil'][_tab]),
       ),
       body: SafeArea(
-        child: IndexedStack(
-          index: _tab,
-          children: [
-            StreamBuilder<List<Clothing>>(
-              stream: _clothes,
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return _CatalogMessage(
-                    message: 'Impossible de charger le catalogue.',
-                    onRetry: () => setState(
-                      () => _clothes = widget.catalog.watchClothes(),
-                    ),
-                  );
-                }
-                if (!snapshot.hasData) {
-                  return const Center(
-                    child: CircularProgressIndicator(
-                      semanticsLabel: 'Chargement du catalogue',
-                    ),
-                  );
-                }
-                final clothes = snapshot.data!;
-                return clothes.isEmpty
-                    ? const _CatalogMessage(
-                        message: 'Aucun vêtement disponible.',
-                      )
-                    : _ClothingGrid(
-                        clothes: clothes,
-                        addToCart: widget.addToCart,
-                      );
-              },
-            ),
-            const _CatalogMessage(
-              message: 'Le panier sera disponible prochainement.',
-            ),
-            const _CatalogMessage(
-              message: 'Le profil sera disponible prochainement.',
-            ),
-          ],
+        child: StreamBuilder<List<Clothing>>(
+          stream: _clothes,
+          builder: (context, snapshot) => IndexedStack(
+            index: _tab,
+            children: [
+              _buildCatalog(snapshot),
+              if (_tab == 1)
+                CartPage(
+                  key: ValueKey(widget.userId),
+                  cart: widget.cart,
+                  userId: widget.userId,
+                  catalog: snapshot,
+                )
+              else
+                const SizedBox.shrink(),
+              const _CatalogMessage(
+                message: 'Le profil sera disponible prochainement.',
+              ),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: BottomNavigationBar(

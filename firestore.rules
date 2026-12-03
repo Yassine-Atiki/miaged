@@ -17,7 +17,7 @@ service cloud.firestore {
     }
 
     match /users/{userId}/cart_items/{clothingId} {
-      allow get: if isOwner(userId);
+      allow get, list, delete: if isOwner(userId);
       allow create: if isOwner(userId) && isValidCartItem(clothingId);
       // Répéter l'ajout garde le même article sans autoriser d'autre modification.
       allow update: if isOwner(userId)
