@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../auth/authentication.dart';
+import '../theme/miaged_components.dart';
+import '../theme/miaged_theme.dart';
 import 'change_password_dialog.dart';
 import 'profile_repository.dart';
 import 'user_profile.dart';
@@ -221,119 +223,169 @@ class _ProfileFormState extends State<_ProfileForm> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
-          child: Form(
-            key: _form,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('Mes informations', style: theme.textTheme.headlineSmall),
-                const SizedBox(height: 20),
-                TextFormField(
-                  initialValue: widget.profile.login,
-                  readOnly: true,
-                  decoration: const InputDecoration(labelText: 'Login'),
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  initialValue: '********',
-                  readOnly: true,
-                  obscureText: true,
-                  enableInteractiveSelection: false,
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    suffixIcon: IconButton(
-                      tooltip: 'Modifier le mot de passe',
-                      onPressed: _busy ? null : _changePassword,
-                      icon: const Icon(Icons.edit_outlined),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _birthday,
-                  enabled: !_busy,
-                  decoration: const InputDecoration(
-                    labelText: 'Anniversaire',
-                    hintText: 'JJ/MM/AAAA',
-                  ),
-                  keyboardType: TextInputType.datetime,
-                  textInputAction: TextInputAction.next,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9/]')),
-                    LengthLimitingTextInputFormatter(10),
-                  ],
-                  validator: _validateBirthday,
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _address,
-                  enabled: !_busy,
-                  decoration: const InputDecoration(labelText: 'Adresse'),
-                  textInputAction: TextInputAction.next,
-                  inputFormatters: [LengthLimitingTextInputFormatter(200)],
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _postalCode,
-                  enabled: !_busy,
-                  decoration: const InputDecoration(labelText: 'Code postal'),
-                  keyboardType: TextInputType.number,
-                  textInputAction: TextInputAction.next,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(16),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _city,
-                  enabled: !_busy,
-                  decoration: const InputDecoration(labelText: 'Ville'),
-                  textInputAction: TextInputAction.done,
-                  inputFormatters: [LengthLimitingTextInputFormatter(80)],
-                  onFieldSubmitted: (_) => _save(),
-                ),
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: _busy ? null : _save,
-                  child: Text(_saving ? 'Enregistrement…' : 'Valider'),
-                ),
-                if (_message case final message?)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        message,
-                        style: TextStyle(
-                          color: _isError
-                              ? theme.colorScheme.error
-                              : theme.colorScheme.primary,
-                        ),
-                      ),
-                    ),
-                  ),
-                const SizedBox(height: 18),
-                const Divider(),
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  onPressed: _busy ? null : _openAddClothing,
-                  icon: const Icon(Icons.add),
-                  label: const Text('Ajouter un vêtement'),
-                ),
-                const SizedBox(height: 6),
-                TextButton(
-                  onPressed: _busy ? null : _signOut,
-                  child: Text(_signingOut ? 'Déconnexion…' : 'Se déconnecter'),
-                ),
-              ],
+    final inputs = Form(
+      key: _form,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MiagedHeading(
+            'Mes informations',
+            style: theme.textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 20),
+          TextFormField(
+            initialValue: widget.profile.login,
+            readOnly: true,
+            decoration: const InputDecoration(labelText: 'Login'),
+          ),
+          const SizedBox(height: 14),
+          TextFormField(
+            initialValue: '********',
+            readOnly: true,
+            obscureText: true,
+            enableInteractiveSelection: false,
+            decoration: InputDecoration(
+              labelText: 'Password',
+              suffixIcon: IconButton(
+                tooltip: 'Modifier le mot de passe',
+                onPressed: _busy ? null : _changePassword,
+                icon: const Icon(Icons.edit_outlined),
+              ),
             ),
           ),
+          const SizedBox(height: 14),
+          TextFormField(
+            controller: _birthday,
+            enabled: !_busy,
+            decoration: const InputDecoration(
+              labelText: 'Anniversaire',
+              hintText: 'JJ/MM/AAAA',
+            ),
+            keyboardType: TextInputType.datetime,
+            textInputAction: TextInputAction.next,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9/]')),
+              LengthLimitingTextInputFormatter(10),
+            ],
+            validator: _validateBirthday,
+          ),
+          const SizedBox(height: 14),
+          TextFormField(
+            controller: _address,
+            enabled: !_busy,
+            decoration: const InputDecoration(labelText: 'Adresse'),
+            textInputAction: TextInputAction.next,
+            inputFormatters: [LengthLimitingTextInputFormatter(200)],
+          ),
+          const SizedBox(height: 14),
+          TextFormField(
+            controller: _postalCode,
+            enabled: !_busy,
+            decoration: const InputDecoration(labelText: 'Code postal'),
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.next,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(16),
+            ],
+          ),
+          const SizedBox(height: 14),
+          TextFormField(
+            controller: _city,
+            enabled: !_busy,
+            decoration: const InputDecoration(labelText: 'Ville'),
+            textInputAction: TextInputAction.done,
+            inputFormatters: [LengthLimitingTextInputFormatter(80)],
+            onFieldSubmitted: (_) => _save(),
+          ),
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: _busy ? null : _save,
+            child: Text(_saving ? 'Enregistrement…' : 'Valider'),
+          ),
+          if (_message case final message?)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  message,
+                  style: TextStyle(
+                    color: _isError
+                        ? theme.colorScheme.error
+                        : theme.colorScheme.primary,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+
+    const identity = Center(
+      child: CircleAvatar(
+        radius: 34,
+        backgroundColor: MiagedPalette.sand,
+        foregroundColor: MiagedPalette.accent,
+        child: Icon(Icons.person_outline_rounded, size: 32),
+      ),
+    );
+    final actions = MiagedPanel(
+      padding: const EdgeInsets.all(15),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          OutlinedButton.icon(
+            onPressed: _busy ? null : _openAddClothing,
+            icon: const Icon(Icons.add, size: 18),
+            label: const Text('Ajouter un vêtement'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : _signOut,
+            icon: const Icon(Icons.logout_outlined, size: 18),
+            label: Text(_signingOut ? 'Déconnexion…' : 'Se déconnecter'),
+          ),
+        ],
+      ),
+    );
+
+    return SingleChildScrollView(
+      child: MiagedFrame(
+        maxWidth: 990,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth >= 730;
+            final panel = MiagedPanel(
+              padding: EdgeInsets.all(wide ? 28 : 18),
+              child: inputs,
+            );
+            if (wide) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 7, child: panel),
+                  const SizedBox(width: 24),
+                  Expanded(
+                    flex: 4,
+                    child: Column(
+                      children: [identity, const SizedBox(height: 18), actions],
+                    ),
+                  ),
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                identity,
+                const SizedBox(height: 16),
+                panel,
+                const SizedBox(height: 14),
+                actions,
+              ],
+            );
+          },
         ),
       ),
     );

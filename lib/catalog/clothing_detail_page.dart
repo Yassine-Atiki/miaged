@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../cart/cart_write.dart';
+import '../theme/miaged_components.dart';
+import '../theme/miaged_theme.dart';
 import 'clothing.dart';
 import 'clothing_photo.dart';
 
@@ -51,9 +53,9 @@ class _ClothingDetailPageState extends State<ClothingDetailPage> {
     final theme = Theme.of(context);
     final clothing = widget.clothing;
     final photo = ClipRRect(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(13),
       child: AspectRatio(
-        aspectRatio: 4 / 3,
+        aspectRatio: 1.15,
         child: Semantics(
           image: true,
           label: 'Photo de ${clothing.title}',
@@ -64,20 +66,41 @@ class _ClothingDetailPageState extends State<ClothingDetailPage> {
     final information = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(clothing.title, style: theme.textTheme.headlineMedium),
-        const SizedBox(height: 20),
+        MiagedHeading(clothing.title, style: theme.textTheme.headlineMedium),
+        const SizedBox(height: 18),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Prix'),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                clothing.priceLabel,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: MiagedPalette.accent,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        const Divider(height: 1),
         _ClothingAttribute(label: 'Catégorie', value: clothing.category),
         _ClothingAttribute(label: 'Taille', value: clothing.size),
         _ClothingAttribute(label: 'Marque', value: clothing.brand),
-        _ClothingAttribute(
-          label: 'Prix',
-          value: clothing.priceLabel,
-          highlight: true,
-        ),
         const SizedBox(height: 20),
         FilledButton(
           onPressed: _adding ? null : _addToCart,
-          child: Text(_adding ? 'Ajout en cours…' : 'Ajouter au panier'),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.shopping_bag_outlined, size: 19),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(_adding ? 'Ajout en cours…' : 'Ajouter au panier'),
+              ),
+            ],
+          ),
         ),
         if (_added || _failure != null) ...[
           const SizedBox(height: 12),
@@ -97,45 +120,39 @@ class _ClothingDetailPageState extends State<ClothingDetailPage> {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        leadingWidth: 104,
-        titleSpacing: 8,
-        title: const Text('Détail du vêtement'),
-        leading: TextButton.icon(
-          onPressed: () => Navigator.of(context).maybePop(),
-          style: TextButton.styleFrom(
-            foregroundColor: theme.appBarTheme.foregroundColor,
-          ),
-          icon: const Icon(Icons.arrow_back, size: 18),
-          label: const Text('Retour'),
-        ),
+      appBar: MiagedRouteBar(
+        title: 'Détail du vêtement',
+        showBrand: true,
+        onBack: () => Navigator.of(context).maybePop(),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 980),
-              child: LayoutBuilder(
-                builder: (context, constraints) => constraints.maxWidth >= 720
-                    ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: photo),
-                          const SizedBox(width: 32),
-                          Expanded(child: information),
-                        ],
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          photo,
-                          const SizedBox(height: 20),
-                          information,
-                        ],
-                      ),
-              ),
+          child: MiagedFrame(
+            maxWidth: 1080,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final wide = constraints.maxWidth >= 720;
+                final panel = MiagedPanel(
+                  padding: EdgeInsets.all(wide ? 26 : 0),
+                  color: wide ? MiagedPalette.surface : MiagedPalette.paper,
+                  bordered: wide,
+                  child: information,
+                );
+                if (wide) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(flex: 6, child: photo),
+                      const SizedBox(width: 28),
+                      Expanded(flex: 5, child: panel),
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [photo, const SizedBox(height: 14), panel],
+                );
+              },
             ),
           ),
         ),
@@ -145,15 +162,10 @@ class _ClothingDetailPageState extends State<ClothingDetailPage> {
 }
 
 class _ClothingAttribute extends StatelessWidget {
-  const _ClothingAttribute({
-    required this.label,
-    required this.value,
-    this.highlight = false,
-  });
+  const _ClothingAttribute({required this.label, required this.value});
 
   final String label;
   final String value;
-  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +173,7 @@ class _ClothingAttribute extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 10),
           child: Row(
             children: [
               Expanded(
@@ -174,16 +186,7 @@ class _ClothingAttribute extends StatelessWidget {
               Flexible(
                 child: Align(
                   alignment: Alignment.centerRight,
-                  child: Text(
-                    value,
-                    textAlign: TextAlign.end,
-                    style: highlight
-                        ? TextStyle(
-                            color: theme.colorScheme.primary,
-                            fontWeight: FontWeight.bold,
-                          )
-                        : null,
-                  ),
+                  child: Text(value, textAlign: TextAlign.end),
                 ),
               ),
             ],

@@ -1,73 +1,91 @@
 # MIAGED
 
-MIAGED est une application Flutter de vente de vêtements réalisée pour le TP2 de développement mobile MIAGE-EMSI.
+MIAGED est une application de vente de vêtements réalisée pour le **TP2 de développement mobile MIAGE-EMSI**. Un utilisateur peut se connecter, consulter le catalogue, gérer son panier et son profil, puis publier un vêtement dont la catégorie est déterminée à partir de sa photo.
 
-| Environnement | Choix |
+| Environnement | Configuration vérifiée |
 | --- | --- |
-| Framework | Flutter |
-| Langage | Dart |
+| Framework | Flutter 3.47.6 |
+| Langage | Dart 3.13.5 |
 | Plateforme cible pour les tests | Web |
 | Dispositif de test | Google Chrome |
+| Services | Firebase Authentication, Cloud Firestore et Firebase AI Logic |
 
-## Lancer sur Chrome
+## Lancer le projet sur Chrome
 
-Depuis la racine du projet, avec Flutter et Google Chrome installés :
+Installez Git, Flutter et Google Chrome. Une connexion Internet est nécessaire pour accéder au projet Firebase de démonstration `miaged-cc2e2`.
 
-~~~powershell
+```sh
+git clone https://github.com/Yassine-Atiki/miaged.git
+cd miaged
 flutter pub get
-flutter run -d chrome
-~~~
+```
 
-MIAGED utilise Firebase Authentication avec le fournisseur **E-mail/Mot de passe**. Dans le formulaire, **Login** correspond à l’adresse e-mail d’un compte Firebase de démonstration.
+Pour tester les **six User Stories**, placez le fichier privé `app-check.local.json` transmis avec le rendu à la racine du projet, à côté de `pubspec.yaml`. Lancez ensuite l’application en mode débogage.
 
-## Avancement du TP
-
-| User Story | État |
-| --- | --- |
-| US#1 — Connexion | Formulaire relié à Firebase Authentication. Une connexion réussie ouvre le catalogue. |
-| US#2 — Liste des vêtements | Catalogue Firestore, onglets Acheter, Panier et Profil, accès au vêtement sélectionné. |
-| US#3 — Détail d’un vêtement | Fiche complète et ajout au panier de l’utilisateur connecté. |
-| US#4 — Panier | Liste privée, total et suppression des vêtements dans Firestore. |
-| US#5 — Profil | Consultation et sauvegarde privées, mot de passe modifiable avec réauthentification et déconnexion. |
-| US#6 — Ajout d’un vêtement avec IA | Import d'une photo, catégorie proposée par Gemini et publication dans Firestore. |
-
-## Catalogue Firestore
-
-Le catalogue lit la collection `clothes` du projet `miaged-cc2e2`. La collection contient quatre vêtements de démonstration. Chaque document comporte `title`, `category`, `brand`, `size`, `price` et `imageUrl`. Le prix est exprimé en dirhams. Le champ `imageUrl` contient un chemin d'image inclus dans l'application, une URL HTTPS ou une référence vers une photo publiée dans Firestore.
-
-Le fichier `firestore.rules` réserve la lecture du catalogue aux utilisateurs connectés. La création d'un vêtement et celle de sa photo se font dans la même opération Firestore.
-
-Les photos illustrent les vêtements de démonstration et proviennent d’[Unsplash](https://unsplash.com/license) : [T-shirt blanc](https://images.unsplash.com/photo-1521572163474-6864f9cf17ab), [Jean en denim](https://images.unsplash.com/photo-1542272604-787c3835535d), [Veste noire](https://images.unsplash.com/photo-1551028719-00167b16eac5), [Sweat à capuche](https://images.unsplash.com/photo-1556821840-3a63f95609a7).
-
-## Détail et ajout au panier
-
-Le catalogue transmet le vêtement sélectionné à la fiche de détail. Le bouton **Ajouter au panier** écrit une référence dans `users/{uid}/cart_items/{clothingId}`. Le document contient le champ `clothingId`. Deux ajouts du même vêtement pour un compte ciblent ainsi le même document. Les règles Firestore vérifient le compte connecté et l’existence du vêtement dans le catalogue.
-
-L’onglet **Panier** écoute les articles de l’utilisateur connecté. Il associe leurs identifiants aux vêtements du catalogue et recalcule le total après une suppression. Un article retiré du catalogue reste supprimable et son prix indisponible est exclu du total.
-
-## Profil et mot de passe
-
-Le profil est lu dans `users/{uid}`. L’anniversaire se saisit au format `JJ/MM/AAAA` et est enregistré sous une date ISO. Le code postal reste une chaîne de chiffres pour conserver les zéros au début. Le compte connecté est le seul à pouvoir lire et sauvegarder son profil.
-
-Le champ **Password** est masqué. Son icône de modification ouvre un formulaire qui demande le mot de passe actuel et le nouveau. Firebase Authentication vérifie le mot de passe actuel avant d’appliquer le changement. Les mots de passe ne sont jamais écrits dans Firestore.
-## Essayer l’IA dans Chrome
-
-Pour tester l’ajout, placez à la racine du projet le fichier privé `app-check.local.json` transmis avec le rendu, puis lancez MIAGED en mode débogage.
-
-~~~powershell
-flutter pub get
+```sh
 flutter run -d chrome --dart-define-from-file=app-check.local.json
-~~~
+```
 
-Connectez-vous avec un compte de démonstration. Dans **Profil**, ouvrez **Ajouter un vêtement** et importez une photo. L’application réduit la photo avant de la transmettre à **Gemini 3.5 Flash-Lite** par Firebase AI Logic. Le modèle sélectionne Haut, Pantalon, Short, Veste ou Non reconnu. Le champ **Catégorie** se remplit automatiquement et reste en lecture seule. Une image non reconnue doit être remplacée avant de pouvoir valider.
+Le fichier contient le jeton de développement App Check utilisé par Firebase AI Logic et se transmet séparément du dépôt. Le lancement simple avec `flutter run -d chrome` permet de vérifier les US#1 à US#5. Pour utiliser le bouton **Run** d’Android Studio avec l’IA, choisissez **Chrome** et ajoutez `--dart-define-from-file=app-check.local.json` dans **Additional run args** de la configuration `main.dart`.
 
-Pour l’essai, les photos `assets/catalog/jean.jpg` et `assets/catalog/veste.jpg` représentent un pantalon et une veste. Renseignez le titre, la taille, la marque et un prix entier en dirhams, puis validez. La fiche publiée apparaît dans **Acheter**. Les photos publiées sont des JPEG de 240 Kio au maximum dans `clothing_images`. Les formats d’import sont JPEG, PNG et WebP, jusqu’à 12 Mio.
+### Comptes de démonstration
 
-L’analyse nécessite Internet, le fichier App Check local et un quota Gemini disponible sur le forfait Spark. Le jeton App Check est à transmettre séparément du dépôt. Le parcours est validé dans Google Chrome avec la compilation Web JavaScript standard. Le contrôle de compatibilité WebAssembly de Flutter signale deux incompatibilités dans la dépendance de traitement des images.
-
-## Comptes de démonstration
+Saisissez l’adresse e-mail du tableau dans le champ **Login**. Les deux comptes permettent notamment de comparer deux paniers et deux profils indépendants.
 
 | Compte | Login | Password |
 | --- | --- | --- |
 | Démo 1 | `demo1-fba30f@miaged.example` | `TP2!jZSPmJVOgdjb2lXD` |
 | Démo 2 | `demo2-fba30f@miaged.example` | `TP2!Juiv5kLwIqIp1LXA` |
+
+## Parcours de vérification
+
+Les six User Stories sont réalisées. Le tableau indique les actions à reproduire dans Chrome.
+
+| User Story | Manipulation et résultat attendu |
+| --- | --- |
+| **US#1 — Connexion** | Lancez MIAGED. Le mot de passe est masqué. Testez un formulaire vide ou un mot de passe incorrect, puis un compte de démonstration. La connexion valide ouvre **Acheter**. |
+| **US#2 — Catalogue** | Consultez les vêtements issus de Firestore. Chaque carte présente une photo, un titre, une taille et un prix. La barre de navigation comporte **Acheter**, **Panier** et **Profil**. |
+| **US#3 — Détail** | Ouvrez un article. La fiche présente sa photo, sa catégorie, sa taille, sa marque et son prix. **Ajouter au panier** enregistre l’article pour le compte connecté. **Retour** ramène au catalogue. |
+| **US#4 — Panier** | Vérifiez le compteur et le total. Retirez un article avec la croix et vérifiez leur mise à jour. Connectez-vous avec le second compte pour vérifier que son panier est distinct. |
+| **US#5 — Profil** | Modifiez puis sauvegardez l’anniversaire, l’adresse, le code postal ou la ville. Vérifiez que le login reste en lecture seule, que le mot de passe reste masqué et que le code postal accepte seulement des chiffres. **Se déconnecter** ramène à la connexion. |
+| **US#6 — Ajout avec IA** | Depuis **Profil**, ouvrez **Ajouter un vêtement**. Importez une photo, vérifiez la catégorie, renseignez le titre, la taille, la marque et le prix, puis validez. La fiche apparaît dans **Acheter**. |
+
+## Classification d’images avec Gemini
+
+MIAGED transmet la photo redimensionnée à **Gemini 3.5 Flash-Lite** via Firebase AI Logic. Le modèle renvoie une réponse parmi **Haut**, **Pantalon**, **Short**, **Veste** et **Non reconnu**. Le champ **Catégorie** est renseigné automatiquement et reste en lecture seule. Si la photo est refusée, importez-en une autre pour pouvoir valider.
+
+| Fichier fourni | Catégorie attendue |
+| --- | --- |
+| [`assets/catalog/jean.jpg`](assets/catalog/jean.jpg) | Pantalon |
+| [`assets/catalog/veste.jpg`](assets/catalog/veste.jpg) | Veste |
+
+L’import accepte les fichiers JPEG, PNG et WebP jusqu’à 12 Mio. MIAGED stocke la photo publiée en JPEG de 240 Kio au maximum. Le prix s’exprime en dirhams et se saisit en chiffres entiers. La validation rend la fiche visible aux autres comptes connectés. Pour vérifier uniquement le classement, arrêtez-vous au champ **Catégorie**.
+
+## Organisation du projet
+
+| Emplacement | Rôle |
+| --- | --- |
+| [`lib/main.dart`](lib/main.dart) et [`lib/app.dart`](lib/app.dart) | Initialisation des services Firebase et choix de l’écran selon la session. |
+| [`lib/auth/`](lib/auth/) et [`lib/profile/`](lib/profile/) | Connexion, déconnexion, profil et changement de mot de passe avec réauthentification. |
+| [`lib/catalog/`](lib/catalog/) et [`lib/cart/`](lib/cart/) | Catalogue, fiche de détail et panier privé avec compteur et total actualisés. |
+| [`lib/listing/`](lib/listing/) | Import et compression, classification et publication dans Firestore. |
+| [`lib/theme/`](lib/theme/) | Thème et composants communs aux six écrans. |
+| [`firestore.rules`](firestore.rules) | Vérification des droits de lecture et d’écriture. |
+
+Firestore conserve les fiches dans `clothes` et les photos importées dans `clothing_images`. L’application écrit la fiche et sa photo dans une même opération. Les profils se trouvent dans `users/{uid}` et les articles du panier dans `users/{uid}/cart_items/{clothingId}`. À la première sauvegarde, l’application crée le document de profil si nécessaire. Firebase Authentication gère les mots de passe.
+
+## Tests et limites
+
+```sh
+flutter analyze
+flutter test
+flutter build web
+```
+
+L’environnement de validation est **Flutter Web sur Google Chrome** avec la compilation JavaScript standard. Le contrôle WebAssembly de Flutter signale des incompatibilités dans la dépendance de traitement des images. L’analyse d’image dépend de la disponibilité de Firebase AI Logic et du quota Gemini du projet Spark.
+
+## Aperçu
+
+![Les six écrans de MIAGED dans Chrome en largeur mobile](docs/apercu-miaged.webp)
+
+Les photos des vêtements de démonstration proviennent d’[Unsplash](https://unsplash.com/license) et sont incluses dans [`assets/catalog/`](assets/catalog/). Les deux visuels éditoriaux sont générés pour MIAGED. Les licences des polices [DM Sans](assets/fonts/DMSans-OFL.txt) et [Gloock](assets/fonts/Gloock-OFL.txt) accompagnent les fichiers de police.

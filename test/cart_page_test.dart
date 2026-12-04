@@ -111,13 +111,17 @@ Future<void> _openCart(WidgetTester tester, _Cart cart) {
   return tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
-        body: CartPage(
-          cart: cart,
-          userId: 'demo-user',
-          catalog: const AsyncSnapshot.withData(ConnectionState.active, [
-            _shirt,
-            _jeans,
-          ]),
+        body: StreamBuilder<List<String>>(
+          stream: cart.changes.stream,
+          builder: (context, items) => CartPage(
+            items: items,
+            cart: cart,
+            userId: 'demo-user',
+            catalog: const AsyncSnapshot.withData(ConnectionState.active, [
+              _shirt,
+              _jeans,
+            ]),
+          ),
         ),
       ),
     ),
