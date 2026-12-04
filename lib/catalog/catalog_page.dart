@@ -16,11 +16,13 @@ class CatalogPage extends StatefulWidget {
     required this.catalog,
     required this.cart,
     required this.userId,
+    required this.profileBuilder,
   });
 
   final ClothingCatalog catalog;
   final ShoppingCart cart;
   final String userId;
+  final WidgetBuilder profileBuilder;
 
   @override
   State<CatalogPage> createState() => _CatalogPageState();
@@ -90,9 +92,10 @@ class _CatalogPageState extends State<CatalogPage> {
                 )
               else
                 const SizedBox.shrink(),
-              const _CatalogMessage(
-                message: 'Le profil sera disponible prochainement.',
-              ),
+              if (_tab == 2)
+                Builder(builder: widget.profileBuilder)
+              else
+                const SizedBox.shrink(),
             ],
           ),
         ),

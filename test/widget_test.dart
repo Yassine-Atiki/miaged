@@ -6,6 +6,8 @@ import 'package:miaged2/app.dart';
 import 'package:miaged2/auth/authentication.dart';
 import 'package:miaged2/catalog/clothing.dart';
 import 'package:miaged2/catalog/clothing_catalog.dart';
+import 'package:miaged2/profile/profile_repository.dart';
+import 'package:miaged2/profile/user_profile.dart';
 
 import 'support/empty_cart.dart';
 
@@ -23,6 +25,7 @@ void main() {
         authentication: auth,
         catalog: _EmptyCatalog(),
         cart: const EmptyCart(),
+        profiles: _EmptyProfiles(),
       ),
     );
     auth.states.add(null);
@@ -83,7 +86,26 @@ void main() {
   });
 }
 
+class _EmptyProfiles implements ProfileRepository {
+  @override
+  Future<UserProfile> load(String userId) async =>
+      const UserProfile(login: 'demo@miaged.example');
+
+  @override
+  Future<void> save(String userId, UserProfile profile) async {}
+}
+
 class _TestAuthentication implements Authentication {
+  @override
+  Future<void> signOut() async => states.add(null);
+
+  @override
+  Future<void> changePassword({
+    required String userId,
+    required String currentPassword,
+    required String newPassword,
+  }) async {}
+
   final states = StreamController<String?>();
   bool reject = false;
   int attempts = 0;

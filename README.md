@@ -28,7 +28,7 @@ MIAGED utilise Firebase Authentication avec le fournisseur **E-mail/Mot de passe
 | US#2 — Liste des vêtements | Catalogue Firestore, onglets Acheter, Panier et Profil, accès au vêtement sélectionné. |
 | US#3 — Détail d’un vêtement | Fiche complète et ajout au panier de l’utilisateur connecté. |
 | US#4 — Panier | Liste privée, total et suppression des vêtements dans Firestore. |
-| US#5 — Profil | À réaliser |
+| US#5 — Profil | Consultation et sauvegarde privées, mot de passe modifiable avec réauthentification et déconnexion. |
 | US#6 — Ajout d’un vêtement avec IA | À réaliser |
 
 ## Catalogue Firestore
@@ -44,3 +44,9 @@ Les photos illustrent les vêtements de démonstration et proviennent d’[Unspl
 Le catalogue transmet le vêtement sélectionné à la fiche de détail. Le bouton **Ajouter au panier** écrit une référence dans `users/{uid}/cart_items/{clothingId}`. Le document contient le champ `clothingId`. Deux ajouts du même vêtement pour un compte ciblent ainsi le même document. Les règles Firestore vérifient le compte connecté et l’existence du vêtement dans le catalogue.
 
 L’onglet **Panier** écoute les articles de l’utilisateur connecté. Il associe leurs identifiants aux vêtements du catalogue et recalcule le total après une suppression. Un article retiré du catalogue reste supprimable et son prix indisponible est exclu du total.
+
+## Profil et mot de passe
+
+Le profil est lu dans `users/{uid}`. L’anniversaire se saisit au format `JJ/MM/AAAA` et est enregistré sous une date ISO. Le code postal reste une chaîne de chiffres pour conserver les zéros au début. Le compte connecté est le seul à pouvoir lire et sauvegarder son profil.
+
+Le champ **Password** est masqué. Son icône de modification ouvre un formulaire qui demande le mot de passe actuel et le nouveau. Firebase Authentication vérifie le mot de passe actuel avant d’appliquer le changement. Les mots de passe ne sont jamais écrits dans Firestore.

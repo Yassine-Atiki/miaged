@@ -16,6 +16,34 @@ service cloud.firestore {
       allow read: if request.auth != null;
     }
 
+    function profileFields() {
+      return ['login', 'birthday', 'address', 'postalCode', 'city'];
+    }
+
+    function isValidProfile() {
+      let profile = request.resource.data;
+      return profile.login is string
+        && profile.login == request.auth.token.email
+        && profile.birthday is string
+        && profile.birthday.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$')
+        && profile.address is string
+        && profile.address.size() <= 200
+        && profile.postalCode is string
+        && profile.postalCode.matches('^[0-9]{0,16}$')
+        && profile.city is string
+        && profile.city.size() <= 80;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(profileFields())
+        && isValidProfile();
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(profileFields())
+        && isValidProfile();
+    }
+
     match /users/{userId}/cart_items/{clothingId} {
       allow get, list, delete: if isOwner(userId);
       allow create: if isOwner(userId) && isValidCartItem(clothingId);

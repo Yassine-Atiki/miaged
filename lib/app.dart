@@ -5,6 +5,8 @@ import 'auth/login_page.dart';
 import 'cart/shopping_cart.dart';
 import 'catalog/catalog_page.dart';
 import 'catalog/clothing_catalog.dart';
+import 'profile/profile_page.dart';
+import 'profile/profile_repository.dart';
 import 'theme/miaged_theme.dart';
 
 class MiagedApp extends StatelessWidget {
@@ -13,11 +15,13 @@ class MiagedApp extends StatelessWidget {
     required this.authentication,
     required this.catalog,
     required this.cart,
+    required this.profiles,
   });
 
   final Authentication authentication;
   final ClothingCatalog catalog;
   final ShoppingCart cart;
+  final ProfileRepository profiles;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +53,11 @@ class MiagedApp extends StatelessWidget {
                   catalog: catalog,
                   cart: cart,
                   userId: userId,
+                  profileBuilder: (_) => ProfilePage(
+                    userId: userId,
+                    repository: profiles,
+                    authentication: authentication,
+                  ),
                 );
         },
       ),

@@ -30,6 +30,7 @@ void main() {
           catalog: source,
           cart: const EmptyCart(),
           userId: 'demo-user',
+          profileBuilder: (_) => const Text('Profil de test'),
         ),
       ),
     );
@@ -91,6 +92,7 @@ void main() {
           catalog: source,
           cart: const EmptyCart(),
           userId: 'demo-user',
+          profileBuilder: (_) => const Text('Profil de test'),
         ),
       ),
     );
