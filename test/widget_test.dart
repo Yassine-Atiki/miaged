@@ -26,6 +26,7 @@ void main() {
         catalog: _EmptyCatalog(),
         cart: const EmptyCart(),
         profiles: _EmptyProfiles(),
+        createClothing: (_) => const SizedBox.shrink(),
       ),
     );
     auth.states.add(null);

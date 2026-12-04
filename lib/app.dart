@@ -5,6 +5,7 @@ import 'auth/login_page.dart';
 import 'cart/shopping_cart.dart';
 import 'catalog/catalog_page.dart';
 import 'catalog/clothing_catalog.dart';
+import 'catalog/clothing_photo_scope.dart';
 import 'profile/profile_page.dart';
 import 'profile/profile_repository.dart';
 import 'theme/miaged_theme.dart';
@@ -16,12 +17,16 @@ class MiagedApp extends StatelessWidget {
     required this.catalog,
     required this.cart,
     required this.profiles,
+    required this.createClothing,
+    this.loadClothingImage,
   });
 
   final Authentication authentication;
   final ClothingCatalog catalog;
   final ShoppingCart cart;
   final ProfileRepository profiles;
+  final Widget Function(String) createClothing;
+  final ClothingImageLoader? loadClothingImage;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +34,12 @@ class MiagedApp extends StatelessWidget {
       title: 'MIAGED',
       theme: miagedTheme(),
       debugShowCheckedModeBanner: false,
+      builder: (context, child) {
+        final loader = loadClothingImage;
+        return loader == null
+            ? child!
+            : ClothingPhotoScope(loadImage: loader, child: child!);
+      },
       home: StreamBuilder<String?>(
         stream: authentication.signedInUserId,
         builder: (context, snapshot) {
@@ -56,6 +67,7 @@ class MiagedApp extends StatelessWidget {
                   profileBuilder: (_) => ProfilePage(
                     userId: userId,
                     repository: profiles,
+                    addClothingBuilder: (_) => createClothing(userId),
                     authentication: authentication,
                   ),
                 );

@@ -14,6 +14,34 @@ service cloud.firestore {
 
     match /clothes/{clothingId} {
       allow read: if request.auth != null;
+      allow create: if request.auth != null && isValidNewClothing(clothingId);
+    }
+
+    function isValidNewClothing(clothingId) {
+      let item = request.resource.data;
+      return item.keys().hasOnly(['title', 'category', 'size', 'brand', 'price', 'imageUrl', 'ownerId'])
+        && item.title is string && item.title.size() > 0 && item.title.size() <= 100
+        && item.category in ['Haut', 'Pantalon', 'Short', 'Veste']
+        && item.size is string && item.size.size() > 0 && item.size.size() <= 30
+        && item.brand is string && item.brand.size() > 0 && item.brand.size() <= 80
+        && item.price is int && item.price >= 0 && item.price <= 999999999
+        && item.ownerId == request.auth.uid
+        && item.imageUrl == 'firestore:' + clothingId
+        && existsAfter(/databases/$(database)/documents/clothing_images/$(clothingId));
+    }
+
+    match /clothing_images/{clothingId} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && isValidNewPhoto(clothingId);
+    }
+
+    function isValidNewPhoto(clothingId) {
+      let related = getAfter(/databases/$(database)/documents/clothes/$(clothingId)).data;
+      let photo = request.resource.data;
+      return related.ownerId == request.auth.uid
+        && related.imageUrl == 'firestore:' + clothingId
+        && photo.keys().hasOnly(['content'])
+        && photo.content is bytes && photo.content.size() > 0 && photo.content.size() <= 245760;
     }
 
     function profileFields() {

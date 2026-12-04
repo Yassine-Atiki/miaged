@@ -100,6 +100,9 @@ Future<void> _openProfile(
           userId: 'demo-user',
           repository: repository,
           authentication: auth,
+          addClothingBuilder: (_) => Scaffold(
+            appBar: AppBar(title: const Text('Ajouter un vêtement')),
+          ),
         ),
       ),
     ),

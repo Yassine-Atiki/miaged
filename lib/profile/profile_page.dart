@@ -12,11 +12,13 @@ class ProfilePage extends StatefulWidget {
     required this.userId,
     required this.repository,
     required this.authentication,
+    required this.addClothingBuilder,
   });
 
   final String userId;
   final ProfileRepository repository;
   final Authentication authentication;
+  final WidgetBuilder addClothingBuilder;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -86,6 +88,7 @@ class _ProfilePageState extends State<ProfilePage> {
           profile: snapshot.data!,
           repository: widget.repository,
           authentication: widget.authentication,
+          addClothingBuilder: widget.addClothingBuilder,
           userId: widget.userId,
         );
       },
@@ -98,12 +101,14 @@ class _ProfileForm extends StatefulWidget {
     required this.profile,
     required this.repository,
     required this.authentication,
+    required this.addClothingBuilder,
     required this.userId,
   });
 
   final UserProfile profile;
   final ProfileRepository repository;
   final Authentication authentication;
+  final WidgetBuilder addClothingBuilder;
   final String userId;
 
   @override
@@ -208,16 +213,9 @@ class _ProfileFormState extends State<_ProfileForm> {
   }
 
   void _openAddClothing() {
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('Ajouter un vêtement')),
-          body: const Center(
-            child: Text('Le formulaire sera disponible prochainement.'),
-          ),
-        ),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute<void>(builder: widget.addClothingBuilder));
   }
 
   @override
